@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refraction of Light — Interactive</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0a2342;
+    --teal:    #0e7c7b;
+    --teal-lt: #d4f1f1;
+    --amber:   #e8a020;
+    --amber-lt:#fff4dd;
+    --coral:   #e05c3a;
+    --ice:     #eaf4fb;
+    --sky:     #b5d4f4;
+    --white:   #ffffff;
+    --off:     #f7f9fc;
+    --text:    #1a2533;
+    --muted:   #5a6a7a;
+    --border:  #d0dce8;
+    --green:   #2d7a4f;
+    --green-lt:#e6f7ee;
+    --red:     #c0392b;
+    --red-lt:  #fdecea;
+    --tab-h:   60px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 1.4rem 2rem 1rem;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 16px rgba(10,35,66,0.18);
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  header h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.55rem;
+    color: var(--white);
+    letter-spacing: -0.01em;
+    margin-bottom: 0.15rem;
+  }
+  header p {
+    font-size: 0.82rem;
+    color: var(--sky);
+    font-style: italic;
+  }
+
+  /* ── TABS ── */
+  .tab-bar {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    padding: 0;
+    margin-top: 1rem;
+  }
+
+  .tab-btn {
+    flex: 1;
+    height: var(--tab-h);
+    border: none;
+    background: rgba(255,255,255,0.08);
+    color: var(--sky);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 0.5rem;
+  }
+  .tab-btn .tab-icon { font-size: 1.1rem; }
+  .tab-btn:hover { background: rgba(255,255,255,0.14); color: var(--white); }
+  .tab-btn.active {
+    background: var(--white);
+    color: var(--navy);
+    border-bottom-color: var(--amber);
+    border-radius: 6px 6px 0 0;
+  }
+
+  /* ── CONTENT PANELS ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.6rem;
+    color: var(--navy);
+    margin-bottom: 0.3rem;
+    font-weight: 700;
+  }
+  .section-sub {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin-bottom: 1.8rem;
+    font-style: italic;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.7rem;
+    margin-bottom: 1.5rem;
+  }
+  .card h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.15rem;
+    color: var(--navy);
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--teal-lt);
+  }
+  .card p { font-size: 0.97rem; line-height: 1.7; margin-bottom: 0.7rem; color: var(--text); }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* Definition highlight */
+  .def-box {
+    background: var(--amber-lt);
+    border-left: 4px solid var(--amber);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+  .def-box strong { color: var(--amber); }
+
+  /* Key rules */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+    margin: 1rem 0;
+  }
+  @media (max-width: 600px) { .rules-grid { grid-template-columns: 1fr; } }
+
+  .rule-card {
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .rule-card.blue { background: var(--ice); border: 1px solid var(--sky); }
+  .rule-card.teal { background: #e0f4f4; border: 1px solid #9fdada; }
+  .rule-card.amber { background: var(--amber-lt); border: 1px solid #f5c870; }
+  .rule-card.navy { background: #e8ecf4; border: 1px solid #b0bcd4; }
+  .rule-card strong { display: block; margin-bottom: 0.3rem; font-size: 0.97rem; color: var(--navy); }
+
+  /* Refractive index table */
+  .ri-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    margin-top: 0.8rem;
+  }
+  .ri-table th {
+    background: var(--navy);
+    color: var(--white);
+    padding: 0.55rem 0.9rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .ri-table td {
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .ri-table tr:nth-child(even) td { background: var(--off); }
+
+  /* Snell box */
+  .snell-box {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 10px;
+    padding: 1.1rem 1.5rem;
+    text-align: center;
+    font-size: 1.35rem;
+    font-family: 'Fraunces', Georgia, serif;
+    letter-spacing: 0.06em;
+    margin: 1rem 0;
+  }
+
+  /* ── INTERACTIVE DIAGRAM (Tab 1) ── */
+  .diagram-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .diagram-wrap h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.1rem;
+    color: var(--navy);
+    margin-bottom: 1rem;
+  }
+  #refraction-svg { width: 100%; height: auto; display: block; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  .slider-row label { font-size: 0.9rem; font-weight: 600; color: var(--navy); min-width: 140px; }
+  .slider-row input[type=range] { flex: 1; min-width: 120px; accent-color: var(--teal); }
+  .slider-val {
+    min-width: 42px;
+    text-align: right;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  .medium-toggle {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 0.8rem;
+  }
+  .med-btn {
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--off);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--muted);
+  }
+  .med-btn.active { background: var(--teal); border-color: var(--teal); color: var(--white); }
+
+  .info-strip {
+    background: var(--ice);
+    border: 1px solid var(--sky);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+    color: var(--navy);
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .info-strip span strong { color: var(--teal); }
+
+  /* ── EXAMPLES TAB ── */
+  .example-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 600px) { .example-grid { grid-template-columns: 1fr; } }
+
+  .example-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.3rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-top: 4px solid var(--teal);
+  }
+  .example-card:hover { box-shadow: 0 4px 18px rgba(10,35,66,0.1); transform: translateY(-2px); }
+  .example-card .ex-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .example-card h3 { font-family: 'Fraunces', Georgia, serif; font-size: 1rem; color: var(--navy); margin-bottom: 0.5rem; }
+  .example-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+
+  .example-detail {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.7rem;
+    margin-bottom: 1.5rem;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .example-detail.open { display: block; }
+  .example-detail h2 { font-family: 'Fraunces', Georgia, serif; font-size: 1.2rem; color: var(--navy); margin-bottom: 0.8rem; }
+
+  .worked-steps {
+    counter-reset: step;
+    list-style: none;
+    margin: 1rem 0;
+  }
+  .worked-steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    margin-bottom: 0.9rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+  .worked-steps li::before {
+    content: counter(step);
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+  }
+  .math-line {
+    background: var(--ice);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 6px 6px 0;
+    padding: 0.5rem 0.8rem;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    margin: 0.4rem 0;
+    color: var(--navy);
+  }
+  .answer-highlight {
+    background: var(--green-lt);
+    border: 1.5px solid var(--green);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+    color: var(--green);
+    font-size: 1rem;
+    margin-top: 0.8rem;
+  }
+
+  /* ── PRACTICE TAB ── */
+  .q-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.7rem;
+    margin-bottom: 1.4rem;
+  }
+  .q-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.7rem;
+  }
+  .q-text { font-size: 1rem; line-height: 1.6; margin-bottom: 1rem; color: var(--text); }
+  .q-hint { font-size: 0.87rem; color: var(--teal); font-style: italic; margin-bottom: 0.8rem; }
+  .q-hint strong { color: var(--teal); font-style: normal; }
+
+  .answer-input {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--off);
+    transition: border-color 0.2s;
+    resize: vertical;
+    min-height: 60px;
+  }
+  .answer-input:focus { outline: none; border-color: var(--teal); background: var(--white); }
+
+  .check-btn {
+    margin-top: 0.8rem;
+    padding: 0.55rem 1.4rem;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .check-btn:hover { background: var(--teal); }
+
+  .feedback {
+    margin-top: 0.8rem;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.correct { background: var(--green-lt); border: 1px solid var(--green); color: var(--green); }
+  .feedback.partial { background: var(--amber-lt); border: 1px solid var(--amber); color: #7a5200; }
+  .feedback.reveal  { background: var(--ice); border: 1px solid var(--sky); color: var(--navy); }
+
+  /* MCQ */
+  .mcq-options { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.8rem 0; }
+  .mcq-opt {
+    padding: 0.65rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.93rem;
+    transition: all 0.18s;
+    background: var(--off);
+  }
+  .mcq-opt:hover { border-color: var(--teal); background: var(--teal-lt); }
+  .mcq-opt.correct { background: var(--green-lt); border-color: var(--green); color: var(--green); font-weight: 600; }
+  .mcq-opt.wrong   { background: var(--red-lt);   border-color: var(--red);   color: var(--red); }
+  .mcq-opt.missed  { background: var(--green-lt); border-color: var(--green); color: var(--green); font-weight: 600; opacity: 0.7; }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .prog-label { font-size: 0.88rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .prog-bar-outer { flex: 1; height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .prog-bar-inner { height: 100%; background: var(--teal); border-radius: 99px; width: 0%; transition: width 0.5s ease; }
+  .prog-count { font-size: 0.88rem; font-weight: 700; color: var(--teal); white-space: nowrap; }
+
+  /* ── SUMMARY TAB ── */
+  .ko-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 600px) { .ko-grid { grid-template-columns: 1fr; } }
+
+  .ko-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.3rem;
+  }
+  .ko-card h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1rem;
+    color: var(--navy);
+    margin-bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ko-card ul { list-style: none; padding: 0; }
+  .ko-card ul li {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .ko-card ul li:last-child { border-bottom: none; }
+  .ko-card ul li::before { content: "→"; color: var(--teal); font-weight: 700; flex-shrink: 0; }
+
+  /* Self-rate */
+  .self-rate-section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.7rem;
+    margin-bottom: 1.5rem;
+  }
+  .self-rate-section h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.15rem;
+    color: var(--navy);
+    margin-bottom: 1rem;
+  }
+  .rate-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .rate-item:last-child { border-bottom: none; }
+  .rate-text { flex: 1; font-size: 0.92rem; color: var(--text); min-width: 180px; }
+  .rate-stars { display: flex; gap: 0.3rem; }
+  .star-btn {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+    color: var(--border);
+    transition: color 0.15s, transform 0.15s;
+    line-height: 1;
+  }
+  .star-btn:hover, .star-btn.lit { color: var(--amber); }
+  .star-btn:hover { transform: scale(1.2); }
+
+  /* Vocab flashcards */
+  .flashcard-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+  }
+  .flashcard {
+    perspective: 600px;
+    width: calc(50% - 0.35rem);
+    min-width: 150px;
+    height: 100px;
+    cursor: pointer;
+  }
+  @media (max-width: 500px) { .flashcard { width: 100%; } }
+  .fc-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+  }
+  .flashcard.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.8rem;
+    text-align: center;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .fc-front {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .fc-back {
+    background: var(--teal-lt);
+    border: 1.5px solid var(--teal);
+    color: var(--navy);
+    transform: rotateY(180deg);
+  }
+  .fc-hint { font-size: 0.72rem; color: var(--sky); margin-top: 0.3rem; }
+
+  /* Score summary */
+  .score-box {
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    color: var(--white);
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .score-box .score-num {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .score-box p { font-size: 0.9rem; opacity: 0.85; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-panel.active { animation: fadeIn 0.3s ease; }
+
+  /* ── UTILS ── */
+  .mt1 { margin-top: 0.8rem; }
+  .vocab-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>Refraction of Light</h1>
+    <p>Year 8 Physics &nbsp;·&nbsp; Interactive Learning Resource</p>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" onclick="switchTab('knowledge')" role="tab">
+        <span class="tab-icon">📖</span>Knowledge
+      </button>
+      <button class="tab-btn" onclick="switchTab('examples')" role="tab">
+        <span class="tab-icon">🔍</span>Examples
+      </button>
+      <button class="tab-btn" onclick="switchTab('practice')" role="tab">
+        <span class="tab-icon">✏️</span>Practice
+      </button>
+      <button class="tab-btn" onclick="switchTab('summary')" role="tab">
+        <span class="tab-icon">⭐</span>Summary
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 1: KNOWLEDGE
+═══════════════════════════════════════════════ -->
+<div id="tab-knowledge" class="tab-panel active">
+<div class="content">
+  <h1 class="section-title">What You Need to Know</h1>
+  <p class="section-sub">Start here — work through each section before moving to Examples.</p>
+
+  <!-- What is refraction -->
+  <div class="card">
+    <h2>1. What is Refraction?</h2>
+    <p>You already know that when light hits a mirror, it <strong>bounces back</strong> — that's reflection. But what happens when light passes <em>through</em> a material instead of bouncing off it?</p>
+    <div class="def-box">
+      <strong>Refraction</strong> is the bending of light as it passes from one material into another, caused by a change in the <strong>speed of light</strong>.
+    </div>
+    <p>Light travels at different speeds in different materials. When it crosses a boundary <em>at an angle</em>, this speed change causes it to bend. If it hits straight on, it doesn't bend — it just slows down.</p>
+  </div>
+
+  <!-- Interactive diagram -->
+  <div class="diagram-wrap">
+    <h2>🔬 Interactive Diagram — Adjust the angle</h2>
+
+    <svg id="refraction-svg" viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg">
+      <!-- Air region -->
+      <rect x="0" y="0" width="560" height="160" fill="#eaf4fb" opacity="0.6"/>
+      <text x="14" y="24" font-family="DM Sans, sans-serif" font-size="12" fill="#1C7293" font-weight="600">AIR (n = 1.0)</text>
+
+      <!-- Medium region (changes with selector) -->
+      <rect id="svg-medium" x="0" y="160" width="560" height="160" fill="#b5d4f4" opacity="0.55"/>
+      <text id="svg-medium-label" x="14" y="178" font-family="DM Sans, sans-serif" font-size="12" fill="#065A82" font-weight="600">WATER (n = 1.33)</text>
+
+      <!-- Boundary -->
+      <line x1="0" y1="160" x2="560" y2="160" stroke="#185FA5" stroke-width="1.5" stroke-dasharray="7,4"/>
+      <text x="400" y="155" font-family="DM Sans, sans-serif" font-size="10" fill="#185FA5">boundary</text>
+
+      <!-- Normal -->
+      <line x1="280" y1="10" x2="280" y2="310" stroke="#aaa" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="286" y="24" font-family="DM Sans, sans-serif" font-size="10" fill="#888">normal</text>
+
+      <!-- Incident ray -->
+      <defs>
+        <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#e8a020" stroke-width="1.5"/>
+        </marker>
+        <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#0e7c7b" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <line id="incident-ray" x1="160" y1="20" x2="280" y2="160"
+            stroke="#e8a020" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowAmber)"/>
+      <line id="refracted-ray" x1="280" y1="160" x2="370" y2="310"
+            stroke="#0e7c7b" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowTeal)"/>
+
+      <!-- Labels -->
+      <text id="label-incident" x="170" y="30" font-family="DM Sans, sans-serif" font-size="11" fill="#c07010" font-style="italic">incident ray</text>
+      <text id="label-refracted" x="370" y="308" font-family="DM Sans, sans-serif" font-size="11" fill="#0a5e5d" font-style="italic">refracted ray</text>
+
+      <!-- Angle arcs -->
+      <path id="arc-i" d="" fill="none" stroke="#e8a020" stroke-width="1.2" opacity="0.8"/>
+      <path id="arc-r" d="" fill="none" stroke="#0e7c7b" stroke-width="1.2" opacity="0.8"/>
+      <text id="label-theta1" font-family="DM Sans, sans-serif" font-size="11" fill="#c07010">θ₁</text>
+      <text id="label-theta2" font-family="DM Sans, sans-serif" font-size="11" fill="#0a5e5d">θ₂</text>
+    </svg>
+
+    <div class="slider-row">
+      <label>Angle of incidence (θ₁)</label>
+      <input type="range" id="angle-slider" min="0" max="75" value="40" oninput="updateDiagram()">
+      <span class="slider-val" id="angle-display">40°</span>
+    </div>
+
+    <div class="medium-toggle">
+      <span style="font-size:0.85rem;font-weight:600;color:var(--muted);align-self:center;">Medium:</span>
+      <button class="med-btn active" onclick="setMedium('water', 1.33, this)">Water (n=1.33)</button>
+      <button class="med-btn" onclick="setMedium('glass', 1.50, this)">Glass (n=1.50)</button>
+      <button class="med-btn" onclick="setMedium('diamond', 2.42, this)">Diamond (n=2.42)</button>
+    </div>
+
+    <div class="info-strip">
+      <span>θ₁ (incidence): <strong id="info-i">40°</strong></span>
+      <span>θ₂ (refraction): <strong id="info-r">28.9°</strong></span>
+      <span>Medium: <strong id="info-med">Water</strong></span>
+      <span id="info-bend">Bends towards normal ↓</span>
+    </div>
+  </div>
+
+  <!-- Rules -->
+  <div class="card">
+    <h2>2. The Rules of Refraction</h2>
+    <div class="rules-grid">
+      <div class="rule-card blue">
+        <strong>🔵 Air → Glass (or Water)</strong>
+        Light slows down. It bends <em>towards</em> the normal. The angle of refraction is <em>smaller</em> than the angle of incidence.
+      </div>
+      <div class="rule-card teal">
+        <strong>🟢 Glass → Air (or Water → Air)</strong>
+        Light speeds up. It bends <em>away</em> from the normal. The angle of refraction is <em>larger</em> than the angle of incidence.
+      </div>
+      <div class="rule-card amber">
+        <strong>🟡 Straight on (0°)</strong>
+        If light hits the boundary at 0° to the normal, it does <em>not</em> bend at all — it just changes speed.
+      </div>
+      <div class="rule-card navy">
+        <strong>⚪ Angles always from the normal</strong>
+        Both θ₁ and θ₂ are measured from the <em>normal</em> (the dashed line perpendicular to the surface), not from the surface itself.
+      </div>
+    </div>
+  </div>
+
+  <!-- Refractive index -->
+  <div class="card">
+    <h2>3. Refractive Index</h2>
+    <p>The <strong>refractive index (n)</strong> of a material tells us how much it slows light down compared to a vacuum. A higher n means light slows down more — and bends more.</p>
+    <table class="ri-table">
+      <tr><th>Material</th><th>Refractive Index (n)</th><th>Light speed (approx.)</th></tr>
+      <tr><td>Air / Vacuum</td><td>≈ 1.00</td><td>300,000,000 m/s</td></tr>
+      <tr><td>Water</td><td>1.33</td><td>225,000,000 m/s</td></tr>
+      <tr><td>Glass</td><td>1.50</td><td>200,000,000 m/s</td></tr>
+      <tr><td>Diamond</td><td>2.42</td><td>124,000,000 m/s</td></tr>
+    </table>
+  </div>
+
+  <!-- Snell's law -->
+  <div class="card">
+    <h2>4. Snell's Law</h2>
+    <p>Scientists use a formula to calculate exactly how much light bends:</p>
+    <div class="snell-box">n₁ sin θ₁ = n₂ sin θ₂</div>
+    <div class="rules-grid mt1">
+      <div class="rule-card blue"><strong>n₁</strong> Refractive index of material light is coming FROM</div>
+      <div class="rule-card teal"><strong>n₂</strong> Refractive index of material light is going INTO</div>
+      <div class="rule-card amber"><strong>θ₁</strong> Angle of incidence (from the normal)</div>
+      <div class="rule-card navy"><strong>θ₂</strong> Angle of refraction (from the normal)</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 2: EXAMPLES
+═══════════════════════════════════════════════ -->
+<div id="tab-examples" class="tab-panel">
+<div class="content">
+  <h1 class="section-title">Worked Examples</h1>
+  <p class="section-sub">Click any real-world example to explore it, then work through the calculations.</p>
+
+  <div class="example-grid">
+    <div class="example-card" onclick="showExample('straw')">
+      <div class="ex-icon">🥤</div>
+      <h3>The bent straw</h3>
+      <p>Why does a straw appear to snap at the surface of the water?</p>
+    </div>
+    <div class="example-card" onclick="showExample('pool')">
+      <div class="ex-icon">🏊</div>
+      <h3>The shallow pool</h3>
+      <p>Swimming pools always look shallower than they actually are. Why?</p>
+    </div>
+    <div class="example-card" onclick="showExample('rainbow')">
+      <div class="ex-icon">🌈</div>
+      <h3>Rainbows</h3>
+      <p>How do raindrops split white sunlight into all the colours?</p>
+    </div>
+    <div class="example-card" onclick="showExample('snell1')">
+      <div class="ex-icon">🧮</div>
+      <h3>Calculation: air → glass</h3>
+      <p>Step-by-step Snell's Law: light going from air into glass at 30°.</p>
+    </div>
+    <div class="example-card" onclick="showExample('snell2')">
+      <div class="ex-icon">🧮</div>
+      <h3>Calculation: glass → air</h3>
+      <p>Light leaving glass at 25°. Which way does it bend and by how much?</p>
+    </div>
+    <div class="example-card" onclick="showExample('eye')">
+      <div class="ex-icon">👁️</div>
+      <h3>The human eye</h3>
+      <p>How does the lens of your eye use refraction to help you see?</p>
+    </div>
+  </div>
+
+  <!-- Detail panels -->
+  <div id="ex-straw" class="example-detail">
+    <h2>🥤 The Bent Straw</h2>
+    <p>When you look at a straw in a glass of water, it appears to be bent or broken at the surface. The straw isn't actually bent — it's an optical illusion caused by refraction.</p>
+    <p>Light from the submerged part of the straw travels through the water, then <strong>refracts (bends) as it crosses the boundary into air</strong>. Because it bends away from the normal (going from denser water to less-dense air), the light reaches your eyes from a slightly different angle than you'd expect. Your brain traces the light back in a straight line, placing the straw in the wrong position.</p>
+    <div class="def-box"><strong>Key point:</strong> Your eyes always assume light has travelled in a straight line. When light bends, your brain is fooled into seeing objects in the wrong place.</div>
+    <p>The same effect makes fish in a tank appear to be in a slightly different position from where they really are — which is why fishing with a spear is surprisingly tricky!</p>
+  </div>
+
+  <div id="ex-pool" class="example-detail">
+    <h2>🏊 The Shallow Pool</h2>
+    <p>Look into a swimming pool from the side and the bottom always looks closer than it really is. A 2-metre deep pool might look only 1.5 metres deep.</p>
+    <p>Light from the bottom of the pool travels up through the water, then <strong>bends away from the normal as it crosses into air</strong>. Your eyes trace the refracted rays back in a straight line — they appear to come from a point that is shallower than the real bottom.</p>
+    <div class="def-box"><strong>The maths:</strong> The apparent depth ≈ real depth ÷ refractive index. For water (n=1.33): a 2 m pool appears 2 ÷ 1.33 ≈ <strong>1.5 m deep</strong>.</div>
+    <p>This is why you should never dive into a pool based on how deep it looks — it's always deeper than it appears.</p>
+  </div>
+
+  <div id="ex-rainbow" class="example-detail">
+    <h2>🌈 Rainbows</h2>
+    <p>Rainbows are one of the most beautiful effects of refraction. They happen when sunlight enters millions of tiny raindrops.</p>
+    <p>White light is actually a mixture of all the colours. When it enters a raindrop, each colour (wavelength) bends by a <em>slightly different amount</em> — this is called <strong>dispersion</strong>. Red light bends the least, violet bends the most.</p>
+    <p>Inside each raindrop, the light reflects off the back surface, then refracts again as it exits. Because each colour exits at a slightly different angle, you see them separated into a spectrum: red at the top (42°), then orange, yellow, green, blue, indigo, and violet at the bottom (40°).</p>
+    <div class="def-box"><strong>Remember:</strong> A rainbow always appears on the opposite side of the sky from the sun. You need the sun behind you and rain in front of you to see one.</div>
+  </div>
+
+  <div id="ex-snell1" class="example-detail">
+    <h2>🧮 Calculation: Air → Glass at 30°</h2>
+    <p><strong>Given:</strong> Light travels from air (n₁ = 1.0) into glass (n₂ = 1.5). Angle of incidence = 30°.</p>
+    <p><strong>Find:</strong> The angle of refraction (θ₂).</p>
+    <ol class="worked-steps">
+      <li>Write out Snell's Law: <div class="math-line">n₁ sin θ₁ = n₂ sin θ₂</div></li>
+      <li>Substitute the known values: <div class="math-line">1.0 × sin(30°) = 1.5 × sin(θ₂)</div></li>
+      <li>Calculate sin(30°) = 0.5: <div class="math-line">1.0 × 0.5 = 1.5 × sin(θ₂)&nbsp;&nbsp;&nbsp;→&nbsp;&nbsp;&nbsp;0.5 = 1.5 × sin(θ₂)</div></li>
+      <li>Rearrange to find sin(θ₂): <div class="math-line">sin(θ₂) = 0.5 ÷ 1.5 = 0.3333</div></li>
+      <li>Use inverse sin to find the angle: <div class="math-line">θ₂ = sin⁻¹(0.3333) = 19.5°</div></li>
+    </ol>
+    <div class="answer-highlight">✅ Answer: θ₂ = 19.5° — the light bends towards the normal (30° → 19.5°), as expected going air → glass.</div>
+  </div>
+
+  <div id="ex-snell2" class="example-detail">
+    <h2>🧮 Calculation: Glass → Air at 25°</h2>
+    <p><strong>Given:</strong> Light travels from glass (n₁ = 1.5) into air (n₂ = 1.0). Angle of incidence = 25°.</p>
+    <p><strong>Find:</strong> The angle of refraction (θ₂).</p>
+    <ol class="worked-steps">
+      <li>Write out Snell's Law: <div class="math-line">n₁ sin θ₁ = n₂ sin θ₂</div></li>
+      <li>Substitute the known values: <div class="math-line">1.5 × sin(25°) = 1.0 × sin(θ₂)</div></li>
+      <li>Calculate sin(25°) ≈ 0.4226: <div class="math-line">1.5 × 0.4226 = sin(θ₂)&nbsp;&nbsp;&nbsp;→&nbsp;&nbsp;&nbsp;sin(θ₂) = 0.6339</div></li>
+      <li>Use inverse sin: <div class="math-line">θ₂ = sin⁻¹(0.6339) = 39.3°</div></li>
+    </ol>
+    <div class="answer-highlight">✅ Answer: θ₂ = 39.3° — the light bends away from the normal (25° → 39.3°), as expected going glass → air.</div>
+  </div>
+
+  <div id="ex-eye" class="example-detail">
+    <h2>👁️ The Human Eye</h2>
+    <p>Your eye is a remarkable optical instrument that relies entirely on refraction to work.</p>
+    <p>Light enters through the <strong>cornea</strong> (the curved transparent layer at the front), which does most of the bending — refracting light as it goes from air into the fluid-filled eye. It then passes through the <strong>lens</strong>, which fine-tunes the focus by changing its shape (a process called <em>accommodation</em>).</p>
+    <p>The combined refraction focuses light onto the <strong>retina</strong> at the back of the eye, where receptor cells convert it to nerve signals your brain interprets as an image.</p>
+    <div class="def-box"><strong>Interesting:</strong> The image on your retina is actually upside down — your brain flips it for you. Babies have to learn to interpret the signals correctly in the first weeks of life.</div>
+    <p>When the eye can't refract light precisely onto the retina, you get short-sightedness or long-sightedness — corrected with lenses that pre-refract the light before it enters the eye.</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 3: PRACTICE
+═══════════════════════════════════════════════ -->
+<div id="tab-practice" class="tab-panel">
+<div class="content">
+  <h1 class="section-title">Practice Questions</h1>
+  <p class="section-sub">Answer each question — then click Check to see how you did.</p>
+
+  <div class="progress-wrap">
+    <span class="prog-label">Progress</span>
+    <div class="prog-bar-outer"><div class="prog-bar-inner" id="prog-bar"></div></div>
+    <span class="prog-count" id="prog-count">0 / 7 answered</span>
+  </div>
+
+  <!-- Q1: MCQ -->
+  <div class="q-card" id="qc1">
+    <div class="q-num">1</div>
+    <p class="q-text">What causes light to bend when it crosses a boundary between two materials?</p>
+    <div class="mcq-options" id="mcq1">
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq1', false)">The light hits a mirror inside the material</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq1', true)">The speed of light changes between the two materials</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq1', false)">The colour of light changes at the boundary</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq1', false)">The light bounces back from the surface</div>
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <!-- Q2: MCQ -->
+  <div class="q-card" id="qc2">
+    <div class="q-num">2</div>
+    <p class="q-text">Light travels from air into water at an angle of 40°. Which statement is correct?</p>
+    <div class="mcq-options" id="mcq2">
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq2', false)">The angle of refraction will be greater than 40°</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq2', true)">The angle of refraction will be less than 40°</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq2', false)">The angle of refraction will be exactly 40°</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq2', false)">The light will not refract — it will reflect</div>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <!-- Q3: short answer -->
+  <div class="q-card" id="qc3">
+    <div class="q-num">3</div>
+    <p class="q-text">A swimming pool is 3 metres deep. Using the formula <em>apparent depth = real depth ÷ n</em>, calculate how deep it appears from above the water (n<sub>water</sub> = 1.33). Show your working.</p>
+    <p class="q-hint"><strong>Hint:</strong> apparent depth = 3 ÷ 1.33</p>
+    <textarea class="answer-input" id="ans3" placeholder="Write your answer and working here..."></textarea>
+    <button class="check-btn" onclick="checkText(3, '2.26', ['2.25','2.26','2.27','3÷1.33'])">Check Answer</button>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <!-- Q4: Snell's law -->
+  <div class="q-card" id="qc4">
+    <div class="q-num">4</div>
+    <p class="q-text">Light travels from air (n = 1.0) into glass (n = 1.5) at an angle of incidence of 45°. Use Snell's Law to calculate the angle of refraction. Give your answer to 1 decimal place.</p>
+    <p class="q-hint"><strong>Hint:</strong> Start with 1.0 × sin(45°) = 1.5 × sin(θ₂). sin(45°) = 0.707</p>
+    <textarea class="answer-input" id="ans4" placeholder="Show your working step by step..."></textarea>
+    <button class="check-btn" onclick="checkText(4, '28.1', ['28.1','28.2','28.0','28'])">Check Answer</button>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <!-- Q5: MCQ direction -->
+  <div class="q-card" id="qc5">
+    <div class="q-num">5</div>
+    <p class="q-text">When light travels from glass into air, it bends…</p>
+    <div class="mcq-options" id="mcq5">
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq5', false)">Towards the normal</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq5', true)">Away from the normal</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq5', false)">It doesn't bend — it reflects</div>
+      <div class="mcq-opt" onclick="checkMcq(this, 'mcq5', false)">Along the boundary surface</div>
+    </div>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <!-- Q6: explain -->
+  <div class="q-card" id="qc6">
+    <div class="q-num">6</div>
+    <p class="q-text">Explain in your own words why a straw appears to be bent when placed in a glass of water. Use the words: <em>boundary, refraction, bends, normal, straight line.</em></p>
+    <textarea class="answer-input" id="ans6" placeholder="Write your explanation here..." style="min-height:90px"></textarea>
+    <button class="check-btn" onclick="revealAnswer(6)">Show Model Answer</button>
+    <div class="feedback" id="fb6"></div>
+  </div>
+
+  <!-- Q7: challenge -->
+  <div class="q-card" id="qc7">
+    <div class="q-num">7</div>
+    <p class="q-text" style="color:var(--coral);"><strong>⭐ Challenge:</strong> Light enters an unknown liquid from air (n = 1.0) at 60° and refracts to 36°. Calculate the refractive index of the liquid.</p>
+    <p class="q-hint"><strong>Hint:</strong> Rearrange Snell's Law to find n₂: n₂ = (n₁ × sin θ₁) ÷ sin θ₂</p>
+    <textarea class="answer-input" id="ans7" placeholder="Show your working..."></textarea>
+    <button class="check-btn" onclick="checkText(7, '1.70', ['1.70','1.7','1.701','1.702'])">Check Answer</button>
+    <div class="feedback" id="fb7"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 4: SUMMARY
+═══════════════════════════════════════════════ -->
+<div id="tab-summary" class="tab-panel">
+<div class="content">
+  <h1 class="section-title">Reflective Summary</h1>
+  <p class="section-sub">Knowledge organiser, vocab flashcards, and self-assessment.</p>
+
+  <!-- Score from practice -->
+  <div class="score-box" id="score-display">
+    <div class="score-num" id="score-num">—</div>
+    <p id="score-msg">Complete the Practice tab to see your score here.</p>
+  </div>
+
+  <!-- Knowledge organiser -->
+  <div class="card">
+    <h2>📋 Knowledge Organiser — Refraction</h2>
+    <div class="ko-grid">
+      <div class="ko-card">
+        <h3>🔑 Key Definition</h3>
+        <ul>
+          <li>Refraction = bending of light at a boundary due to a change in speed</li>
+          <li>Occurs when light moves between materials with different optical densities</li>
+          <li>Measured from the normal, not the surface</li>
+        </ul>
+      </div>
+      <div class="ko-card">
+        <h3>📐 The Rules</h3>
+        <ul>
+          <li>Air → denser: bends towards normal, angle decreases</li>
+          <li>Denser → air: bends away from normal, angle increases</li>
+          <li>0° incidence: no bending, just speed change</li>
+          <li>Higher n = slower light = more bending</li>
+        </ul>
+      </div>
+      <div class="ko-card">
+        <h3>🧮 Snell's Law</h3>
+        <ul>
+          <li>n₁ sin θ₁ = n₂ sin θ₂</li>
+          <li>n = refractive index of the material</li>
+          <li>θ = angle measured from the normal</li>
+          <li>n(air) ≈ 1.0 &nbsp;|&nbsp; n(water) = 1.33 &nbsp;|&nbsp; n(glass) = 1.5</li>
+        </ul>
+      </div>
+      <div class="ko-card">
+        <h3>🌍 Real-World Examples</h3>
+        <ul>
+          <li>Straw appears bent in water</li>
+          <li>Swimming pool looks shallower</li>
+          <li>Rainbows — dispersion of white light</li>
+          <li>Magnifying glass and camera lenses</li>
+          <li>The human eye focuses using refraction</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vocab flashcards -->
+  <div class="card">
+    <h2>🃏 Vocabulary Flashcards — Click to flip</h2>
+    <span class="vocab-label">Tap a card to reveal the definition</span>
+    <div class="flashcard-row">
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Refraction<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">The bending of light as it passes from one material into another, caused by a change in speed.</div>
+        </div>
+      </div>
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Normal<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">An imaginary line perpendicular (at 90°) to the boundary surface. All angles are measured from the normal.</div>
+        </div>
+      </div>
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Refractive Index (n)<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">A number showing how much a material slows light compared to a vacuum. Higher n = slower light = more bending.</div>
+        </div>
+      </div>
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Snell's Law<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">n₁ sin θ₁ = n₂ sin θ₂ — the formula linking refractive indices and angles at a boundary.</div>
+        </div>
+      </div>
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Angle of Incidence<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">The angle between the incoming (incident) ray and the normal at the point where it hits the boundary. Written as θ₁.</div>
+        </div>
+      </div>
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Angle of Refraction<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">The angle between the refracted ray (in the second medium) and the normal. Written as θ₂.</div>
+        </div>
+      </div>
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Dispersion<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">The splitting of white light into its component colours (spectrum) because different wavelengths refract by different amounts.</div>
+        </div>
+      </div>
+      <div class="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-inner">
+          <div class="fc-front">Boundary<div class="fc-hint">tap to flip</div></div>
+          <div class="fc-back">The surface between two different materials (e.g. air and water). This is where refraction occurs.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-rate -->
+  <div class="self-rate-section">
+    <h2>⭐ Self-Assessment — How confident are you?</h2>
+    <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1rem;">Rate yourself 1–3 stars on each learning outcome. Be honest!</p>
+
+    <div class="rate-item">
+      <span class="rate-text">I can define refraction in my own words</span>
+      <div class="rate-stars" data-group="r1">
+        <button class="star-btn" onclick="rateStar(this,1,'r1')">★</button>
+        <button class="star-btn" onclick="rateStar(this,2,'r1')">★</button>
+        <button class="star-btn" onclick="rateStar(this,3,'r1')">★</button>
+      </div>
+    </div>
+    <div class="rate-item">
+      <span class="rate-text">I can draw a correctly labelled refraction diagram</span>
+      <div class="rate-stars" data-group="r2">
+        <button class="star-btn" onclick="rateStar(this,1,'r2')">★</button>
+        <button class="star-btn" onclick="rateStar(this,2,'r2')">★</button>
+        <button class="star-btn" onclick="rateStar(this,3,'r2')">★</button>
+      </div>
+    </div>
+    <div class="rate-item">
+      <span class="rate-text">I can state which way light bends for air→glass and glass→air</span>
+      <div class="rate-stars" data-group="r3">
+        <button class="star-btn" onclick="rateStar(this,1,'r3')">★</button>
+        <button class="star-btn" onclick="rateStar(this,2,'r3')">★</button>
+        <button class="star-btn" onclick="rateStar(this,3,'r3')">★</button>
+      </div>
+    </div>
+    <div class="rate-item">
+      <span class="rate-text">I can explain what refractive index means</span>
+      <div class="rate-stars" data-group="r4">
+        <button class="star-btn" onclick="rateStar(this,1,'r4')">★</button>
+        <button class="star-btn" onclick="rateStar(this,2,'r4')">★</button>
+        <button class="star-btn" onclick="rateStar(this,3,'r4')">★</button>
+      </div>
+    </div>
+    <div class="rate-item">
+      <span class="rate-text">I can use Snell's Law to calculate an angle of refraction</span>
+      <div class="rate-stars" data-group="r5">
+        <button class="star-btn" onclick="rateStar(this,1,'r5')">★</button>
+        <button class="star-btn" onclick="rateStar(this,2,'r5')">★</button>
+        <button class="star-btn" onclick="rateStar(this,3,'r5')">★</button>
+      </div>
+    </div>
+    <div class="rate-item">
+      <span class="rate-text">I can explain real-world examples using refraction vocabulary</span>
+      <div class="rate-stars" data-group="r6">
+        <button class="star-btn" onclick="rateStar(this,1,'r6')">★</button>
+        <button class="star-btn" onclick="rateStar(this,2,'r6')">★</button>
+        <button class="star-btn" onclick="rateStar(this,3,'r6')">★</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reflection prompt -->
+  <div class="card">
+    <h2>💬 Reflection Prompt</h2>
+    <p>Before you finish, write one sentence for each:</p>
+    <p style="margin-top:0.8rem;"><strong>One thing I understood well today:</strong></p>
+    <textarea class="answer-input" placeholder="e.g. I understood why light bends towards the normal when entering glass..." style="min-height:60px;margin-top:0.4rem;"></textarea>
+    <p style="margin-top:0.9rem;"><strong>One thing I'm still not sure about:</strong></p>
+    <textarea class="answer-input" placeholder="e.g. I'm still confused about how to rearrange Snell's Law when n₂ is unknown..." style="min-height:60px;margin-top:0.4rem;"></textarea>
+    <p style="margin-top:0.9rem;"><strong>One real-world example I could explain to someone else:</strong></p>
+    <textarea class="answer-input" placeholder="e.g. I could explain why a swimming pool looks shallower than it is..." style="min-height:60px;margin-top:0.4rem;"></textarea>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ── TAB SWITCHING ──
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'summary') updateScoreDisplay();
+}
+
+// ── INTERACTIVE DIAGRAM ──
+let currentN2 = 1.33;
+let currentMedName = 'Water';
+let answeredCount = 0;
+const totalQ = 7;
+
+function updateDiagram() {
+  const theta1deg = parseInt(document.getElementById('angle-slider').value);
+  document.getElementById('angle-display').textContent = theta1deg + '°';
+  document.getElementById('info-i').textContent = theta1deg + '°';
+
+  const theta1 = theta1deg * Math.PI / 180;
+  const sinTheta2 = Math.sin(theta1) / currentN2;
+  const theta2 = Math.asin(Math.min(sinTheta2, 1));
+  const theta2deg = (theta2 * 180 / Math.PI).toFixed(1);
+
+  document.getElementById('info-r').textContent = theta2deg + '°';
+  document.getElementById('info-med').textContent = currentMedName;
+
+  const cx = 280, cy = 160;
+  const len = 140;
+
+  // Incident ray: from upper left down to boundary
+  const ix = cx - len * Math.sin(theta1);
+  const iy = cy - len * Math.cos(theta1);
+  document.getElementById('incident-ray').setAttribute('x1', ix);
+  document.getElementById('incident-ray').setAttribute('y1', iy);
+  document.getElementById('incident-ray').setAttribute('x2', cx);
+  document.getElementById('incident-ray').setAttribute('y2', cy);
+
+  // Refracted ray: bends towards normal in denser medium
+  const rx = cx + len * Math.sin(theta2);
+  const ry = cy + len * Math.cos(theta2);
+  document.getElementById('refracted-ray').setAttribute('x1', cx);
+  document.getElementById('refracted-ray').setAttribute('y1', cy);
+  document.getElementById('refracted-ray').setAttribute('x2', rx);
+  document.getElementById('refracted-ray').setAttribute('y2', ry);
+
+  // Incident label
+  const lx = Math.max(ix - 10, 10);
+  document.getElementById('label-incident').setAttribute('x', lx);
+  document.getElementById('label-incident').setAttribute('y', Math.max(iy - 6, 16));
+
+  // Refracted label
+  document.getElementById('label-refracted').setAttribute('x', Math.min(rx + 6, 490));
+  document.getElementById('label-refracted').setAttribute('y', Math.min(ry + 4, 312));
+
+  // Arc for angle of incidence (in air, between normal and incident)
+  const arcR = 45;
+  if (theta1deg > 3) {
+    const ax1 = cx + arcR * Math.sin(-theta1);
+    const ay1 = cy - arcR * Math.cos(theta1);
+    const ax2 = cx;
+    const ay2 = cy - arcR;
+    document.getElementById('arc-i').setAttribute('d',
+      `M ${cx} ${cy - arcR} A ${arcR} ${arcR} 0 0 0 ${ax1} ${ay1}`);
+    document.getElementById('label-theta1').setAttribute('x', cx - arcR * 0.7 * Math.sin(theta1/2) - 12);
+    document.getElementById('label-theta1').setAttribute('y', cy - arcR * 0.7 * Math.cos(theta1/2) + 4);
+  } else {
+    document.getElementById('arc-i').setAttribute('d', '');
+  }
+
+  // Arc for angle of refraction (in medium, between normal and refracted)
+  if (theta2 > 0.05) {
+    const bx1 = cx + arcR * Math.sin(theta2);
+    const by1 = cy + arcR * Math.cos(theta2);
+    document.getElementById('arc-r').setAttribute('d',
+      `M ${cx} ${cy + arcR} A ${arcR} ${arcR} 0 0 1 ${bx1} ${by1}`);
+    document.getElementById('label-theta2').setAttribute('x', cx + arcR * 0.6 * Math.sin(theta2/2) + 2);
+    document.getElementById('label-theta2').setAttribute('y', cy + arcR * 0.7 * Math.cos(theta2/2));
+  } else {
+    document.getElementById('arc-r').setAttribute('d', '');
+  }
+
+  const bendInfo = theta1deg === 0
+    ? 'No bending — light travels straight through'
+    : `Bends towards normal ↓ (${theta1deg}° → ${theta2deg}°)`;
+  document.getElementById('info-bend').textContent = bendInfo;
+}
+
+function setMedium(name, n2, btn) {
+  currentN2 = n2;
+  currentMedName = name.charAt(0).toUpperCase() + name.slice(1);
+  document.querySelectorAll('.med-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const colours = { water: '#b5d4f4', glass: '#c8d8e8', diamond: '#e0e8f0' };
+  document.getElementById('svg-medium').setAttribute('fill', colours[name] || '#b5d4f4');
+  document.getElementById('svg-medium-label').textContent =
+    currentMedName + ' (n = ' + n2 + ')';
+  updateDiagram();
+}
+
+// Init diagram
+updateDiagram();
+
+// ── EXAMPLES TAB ──
+let openExample = null;
+function showExample(id) {
+  if (openExample) {
+    document.getElementById('ex-' + openExample).classList.remove('open');
+  }
+  if (openExample === id) { openExample = null; return; }
+  const el = document.getElementById('ex-' + id);
+  el.classList.add('open');
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  openExample = id;
+}
+
+// ── PRACTICE TAB ──
+const answered = {};
+
+function updateProgress() {
+  const count = Object.keys(answered).length;
+  document.getElementById('prog-bar').style.width = (count / totalQ * 100) + '%';
+  document.getElementById('prog-count').textContent = count + ' / ' + totalQ + ' answered';
+}
+
+function checkMcq(el, groupId, correct) {
+  if (answered[groupId]) return;
+  answered[groupId] = true;
+  const opts = document.getElementById(groupId).querySelectorAll('.mcq-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+
+  if (correct) {
+    el.classList.add('correct');
+    const num = groupId.replace('mcq','');
+    showFeedback(num, 'correct', '✅ Correct! ' + getFeedbackText(groupId, true));
+  } else {
+    el.classList.add('wrong');
+    // highlight correct
+    opts.forEach(o => {
+      const wasCorrect = o.getAttribute('onclick').includes('true');
+      if (wasCorrect) o.classList.add('missed');
+    });
+    const num = groupId.replace('mcq','');
+    showFeedback(num, 'partial', '❌ Not quite. ' + getFeedbackText(groupId, false));
+  }
+  updateProgress();
+}
+
+function getFeedbackText(groupId, correct) {
+  const fb = {
+    mcq1: {
+      true: 'When light moves between materials, its speed changes, which causes it to bend (refract).',
+      false: 'Light bends because it changes SPEED when crossing a boundary between materials with different optical densities.'
+    },
+    mcq2: {
+      true: 'Going from air into water (less dense → more dense), light slows and bends TOWARDS the normal, so the refracted angle is smaller.',
+      false: 'Going into a denser material (water), light slows down and bends TOWARDS the normal — meaning the angle gets smaller, not bigger.'
+    },
+    mcq5: {
+      true: 'Going from glass (denser) to air (less dense), light speeds up and bends AWAY from the normal — the angle of refraction is larger than the angle of incidence.',
+      false: 'Going from glass to air, light speeds up and bends AWAY from the normal. Think: denser→less dense = away.'
+    }
+  };
+  return (fb[groupId] || {})[correct ? 'true' : 'false'] || '';
+}
+
+function checkText(qNum, expected, alternatives) {
+  if (answered['q' + qNum]) return;
+  const ans = document.getElementById('ans' + qNum).value.trim().toLowerCase();
+  if (!ans) { alert('Please write an answer first!'); return; }
+
+  answered['q' + qNum] = true;
+  updateProgress();
+
+  const allAccepted = [expected.toLowerCase(), ...alternatives.map(a => a.toLowerCase())];
+  const found = allAccepted.some(a => ans.includes(a));
+
+  if (found) {
+    showFeedback(qNum, 'correct', '✅ Correct! ' + getCalcFeedback(qNum, true));
+  } else {
+    showFeedback(qNum, 'partial', '⚠️ Check your working. ' + getCalcFeedback(qNum, false));
+  }
+}
+
+function getCalcFeedback(qNum, correct) {
+  const fb = {
+    3: 'Apparent depth = 3 ÷ 1.33 = 2.26 m. The pool appears about 75 cm shallower than it really is.',
+    4: '1.0 × sin(45°) = 1.5 × sin(θ₂) → 0.707 = 1.5 × sin(θ₂) → sin(θ₂) = 0.471 → θ₂ = 28.1°',
+    7: 'n₂ = (1.0 × sin 60°) ÷ sin 36° = 0.866 ÷ 0.588 = 1.70'
+  };
+  return fb[qNum] || '';
+}
+
+function revealAnswer(qNum) {
+  if (answered['q' + qNum]) return;
+  answered['q' + qNum] = true;
+  updateProgress();
+  showFeedback(qNum, 'reveal',
+    '📝 Model answer: Light from below the water travels to the boundary between water and air. At the boundary, it refracts (bends) away from the normal as it enters the less-dense air. Your eyes trace this refracted ray back in a straight line, making the straw appear to be in a different position — so it looks bent at the surface.');
+}
+
+function showFeedback(qNum, type, msg) {
+  const el = document.getElementById('fb' + qNum);
+  el.className = 'feedback ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ── SUMMARY / SCORE ──
+function updateScoreDisplay() {
+  const mcqs = ['mcq1','mcq2','mcq5'];
+  const texts = [3, 4, 7];
+  let correct = 0, total = 0;
+
+  mcqs.forEach(g => {
+    if (answered[g] !== undefined) {
+      total++;
+      const el = document.getElementById(g);
+      if (el && el.querySelector('.correct')) correct++;
+    }
+  });
+  texts.forEach(n => {
+    if (answered['q' + n] !== undefined) {
+      total++;
+      const fb = document.getElementById('fb' + n);
+      if (fb && fb.classList.contains('correct')) correct++;
+    }
+  });
+  // Q6 always gets a point for attempting
+  if (answered['q6']) { total++; correct++; }
+
+  const totalAnswered = Object.keys(answered).length;
+  if (totalAnswered === 0) return;
+
+  const pct = Math.round(correct / Math.max(total,1) * 100);
+  document.getElementById('score-num').textContent = correct + '/' + total;
+  let msg = pct >= 80 ? '🌟 Excellent work! You\'ve got a strong understanding of refraction.'
+           : pct >= 60 ? '👍 Good effort — review the questions you missed in the Examples tab.'
+           : '📚 Keep going — try re-reading the Knowledge tab and have another attempt.';
+  document.getElementById('score-msg').textContent = msg;
+}
+
+// ── STAR RATING ──
+function rateStar(btn, val, group) {
+  const stars = btn.closest('.rate-stars').querySelectorAll('.star-btn');
+  stars.forEach((s, i) => s.classList.toggle('lit', i < val));
+}
+</script>
+</body>
+</html>
